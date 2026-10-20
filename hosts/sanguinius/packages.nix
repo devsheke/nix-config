@@ -8,7 +8,7 @@ let
   apps = import ../../modules/packages pkgs;
   chatgpt = pkgs.callPackage ./chatgpt.nix { };
   helium = pkgs.callPackage ./helium.nix { };
-  system = "x86_64-linux";
+  system = pkgs.stdenv.hostPlatform.system;
   GPUOffloadApp =
     pkg: desktopName:
     let
@@ -23,6 +23,73 @@ let
         );
     in
     (patchDesktop pkg desktopName "^Exec=" "Exec=nvidia-offload ");
+
+  overlayPkgs = with inputs; [
+    matugen.packages.${system}.default
+    spotifast.packages."${system}".default
+  ];
+
+  qtPkgs = with pkgs; [
+    adwaita-qt6
+    libsForQt5.qt5ct
+    kdePackages.qt6ct
+    libsForQt5.qtstyleplugin-kvantum
+    kdePackages.qtstyleplugin-kvantum
+  ];
+
+  gpuOffloadPkgs = builtins.map (pkg': GPUOffloadApp pkg'.pkg pkg'.name) [
+    {
+      pkg = pkgs.steam;
+      name = "steam";
+    }
+    {
+      pkg = pkgs.heroic;
+      name = "com.heroicgameslauncher.hgl";
+    }
+  ];
+
+  pkgs' = with pkgs; [
+    antigravity-cli
+    bubblewrap
+    brave
+    brightnessctl
+    celluloid
+    chatgpt
+    discord
+    fastfetch
+    grimblast
+    guestfs-tools
+    helium
+    heroic
+    hyprlock
+    hyprshutdown
+    keepassxc
+    libinput-gestures
+    looking-glass-client
+    mpv
+    meshlab
+    networkmanagerapplet
+    obsidian
+    onlyoffice-desktopeditors
+    openvpn
+    pavucontrol
+    polkit_gnome
+    qbittorrent
+    readest
+    satty
+    seahorse
+    spotify
+    swaybg
+    swaynotificationcenter
+    tigervnc
+    kdePackages.dolphin
+    virtiofsd
+    wl-clipboard
+    waybar
+    xarchiver
+    mkcert
+    nssTools
+  ];
 in
 {
   programs.direnv = {
@@ -46,58 +113,56 @@ in
 
   environment.systemPackages =
     with apps;
-    defaults
-    ++ devTools
-    ++ (with pkgs; [
-      antigravity-cli
-      adwaita-qt6
-      libsForQt5.qt5ct
-      kdePackages.qt6ct
-      libsForQt5.qtstyleplugin-kvantum
-      kdePackages.qtstyleplugin-kvantum
-      bubblewrap
-      brave
-      brightnessctl
-      celluloid
-      chatgpt
-      discord
-      fastfetch
-      grimblast
-      guestfs-tools
-      helium
-      heroic
-      hyprlock
-      hyprshutdown
-      keepassxc
-      libinput-gestures
-      looking-glass-client
-      mpv
-      meshlab
-      networkmanagerapplet
-      inputs.matugen.packages.${system}.default
-      obsidian
-      onlyoffice-desktopeditors
-      openvpn
-      pavucontrol
-      polkit_gnome
-      readest
-      satty
-      seahorse
-      spotify
-      swaybg
-      swaynotificationcenter
-      tigervnc
-      kdePackages.dolphin
-      virtiofsd
-      wl-clipboard
-      waybar
-      xarchiver
-      inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
-      mkcert
-      nssTools
-      (GPUOffloadApp pkgs.steam "steam")
-      (GPUOffloadApp pkgs.heroic "com.heroicgameslauncher.hgl")
-    ]);
+    defaults ++ devTools ++ overlayPkgs ++ gpuOffloadPkgs ++ pkgs' ++ qtPkgs;
+  # ++ (with pkgs; [
+  #   antigravity-cli
+  #   bubblewrap
+  #   brave
+  #   brightnessctl
+  #   celluloid
+  #   chatgpt
+  #   discord
+  #   fastfetch
+  #   grimblast
+  #   guestfs-tools
+  #   helium
+  #   heroic
+  #   hyprlock
+  #   hyprshutdown
+  #   keepassxc
+  #   libinput-gestures
+  #   looking-glass-client
+  #   mpv
+  #   meshlab
+  #   networkmanagerapplet
+  #   obsidian
+  #   onlyoffice-desktopeditors
+  #   openvpn
+  #   pavucontrol
+  #   polkit_gnome
+  #   qbittorrent
+  #   readest
+  #   satty
+  #   seahorse
+  #   spotify
+  #   swaybg
+  #   swaynotificationcenter
+  #   tigervnc
+  #   kdePackages.dolphin
+  #   virtiofsd
+  #   wl-clipboard
+  #   waybar
+  #   xarchiver
+  #   mkcert
+  #   nssTools
+  #   (GPUOffloadApp pkgs.steam "steam")
+  #   (GPUOffloadApp pkgs.heroic "com.heroicgameslauncher.hgl")
+  # ])
+  # ++ (with pkgs; [
+  #   inputs.matugen.packages.${system}.default
+  #   inputs.spotifast.packages."${stdenv.hostPlatform.system}".default
+  #   inputs.zen-browser.packages.${stdenv.hostPlatform.system}.default
+  # ]);
 
   programs.localsend.enable = true;
   programs.steam.enable = true;
