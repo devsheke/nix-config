@@ -37,6 +37,7 @@ Rectangle {
             DankActionButton { iconName: "skip_next"; buttonSize: 32; enabled: root.player?.canGoNext ?? false; onClicked: root.player.next() }
         }
         DankSlider {
+            id: progressSlider
             width: parent.width
             height: 24
             visible: root.player !== null
@@ -44,7 +45,12 @@ Rectangle {
             minimum: 0
             maximum: 1000
             showValue: false
-            valueOverride: MprisController.activePlayerStableLength > 0 ? Math.min(1000, (root.player?.position ?? 0) / MprisController.activePlayerStableLength * 1000) : 0
+            // valueOverride only changes the tooltip; the track follows value.
+            Binding on value {
+                when: !progressSlider.isDragging
+                value: MprisController.activePlayerStableLength > 0 ? Math.max(0, Math.min(1000, (root.player?.position ?? 0) / MprisController.activePlayerStableLength * 1000)) : 0
+                restoreMode: Binding.RestoreBindingOrValue
+            }
             onSliderValueChanged: newValue => { if (root.player?.canSeek) root.player.position = Math.max(0.1, newValue / 1000 * MprisController.activePlayerStableLength * 0.999); }
         }
         Row {

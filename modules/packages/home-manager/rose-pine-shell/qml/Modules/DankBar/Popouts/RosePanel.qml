@@ -44,7 +44,7 @@ DankPopout {
             }
             Component { id: calendar; RoseCalendar {} }
             Component { id: metrics; RoseMetrics { live: root.shouldBeVisible } }
-            Component { id: media; RoseMediaCard { live: root.shouldBeVisible } }
+            Component { id: media; RoseMediaCard { live: root.shouldBeVisible; color: "transparent" } }
             Component { id: details; RoseDetails { kind: root.kind; host: root } }
         }
     }

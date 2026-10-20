@@ -11,6 +11,7 @@ Column {
     property var gpuIds: []
     spacing: 14
     RoseNvidiaMetrics { id: nvidia; live: root.live }
+    RoseFanMetrics { id: fanMetrics; live: root.live }
     function percent(value) { return value === null ? "Unavailable" : Math.round(value) + "%"; }
     function memory(gpu) {
         return gpu.memoryUsed === null || gpu.memoryTotal === null ? "Unavailable" : (gpu.memoryUsed / 1024).toFixed(1) + " / " + (gpu.memoryTotal / 1024).toFixed(1) + " GiB";
@@ -61,6 +62,16 @@ Column {
     MetricLine { iconName: "developer_board"; label: "CPU"; value: Math.round(DgopService.cpuUsage) + "%" }
     MetricLine { iconName: "memory"; label: "RAM"; value: (DgopService.usedMemoryMB / 1024).toFixed(1) + " / " + (DgopService.totalMemoryMB / 1024).toFixed(1) + " GiB" }
     MetricLine { iconName: "thermostat"; label: "CPU temperature"; value: DgopService.cpuTemperature > 0 ? Math.round(DgopService.cpuTemperature) + " °C" : "Unavailable" }
+    MetricLine { visible: fanMetrics.fans.length === 0; iconName: "mode_fan"; label: "Fan speeds"; value: fanMetrics.status }
+    Repeater {
+        model: fanMetrics.fans
+        delegate: MetricLine {
+            required property var modelData
+            iconName: "mode_fan"
+            label: modelData.label
+            value: modelData.rpm === null ? modelData.status : modelData.rpm + " RPM"
+        }
+    }
     Repeater {
         model: DgopService.availableGpus.filter(g => g.temperature > 0 && !/nvidia|geforce|quadro|\brtx\b|10de:/i.test(g.displayName || ""))
         delegate: MetricLine {

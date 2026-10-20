@@ -510,3 +510,65 @@
                  rippleColor: segment.selected ? Style.buttonText : Style.surfaceVariantText
              }
  
+--- a/Modules/ControlCenter/Details/NetworkDetail.qml
++++ b/Modules/ControlCenter/Details/NetworkDetail.qml
+@@ -197,6 +197,15 @@
+                     selectedType = connectionTypes[index] || "wifi";
+                     NetworkService.setNetworkPreference(selectedType);
+                 }
++            }
++
++            DankToggle {
++                anchors.verticalCenter: parent.verticalCenter
++                visible: currentConnectionType === "wifi"
++                checked: NetworkService.wifiEnabled
++                enabled: NetworkService.wifiAvailable && !NetworkService.wifiToggling
++                toggling: NetworkService.wifiToggling
++                onToggled: NetworkService.toggleWifiRadio()
+             }
+ 
+             DankToggle {
+--- a/Modules/ControlCenter/Details/BluetoothDetail.qml
++++ b/Modules/ControlCenter/Details/BluetoothDetail.qml
+@@ -113,6 +113,8 @@
+ 
+         StyledText {
+             id: headerText
++            width: Math.min(implicitWidth, Math.max(0, headerRow.width - powerToggle.width - Theme.spacingS - (scanButton.visible ? scanButton.width : 0) - (adapterDropdown.visible ? adapterDropdown.width + Theme.spacingS : 0)))
++            wrapMode: Text.NoWrap
+             text: I18n.tr("Bluetooth Settings")
+             font.pixelSize: Theme.fontSizeLarge
+             color: Theme.surfaceText
+@@ -121,7 +123,7 @@
+         }
+ 
+         Item {
+-            width: Math.max(0, parent.width - headerText.implicitWidth - scanButton.width - Theme.spacingM - (adapterDropdown.visible ? adapterDropdown.width + Theme.spacingS : 0))
++            width: Math.max(0, parent.width - headerText.width - powerToggle.width - Theme.spacingS - (scanButton.visible ? scanButton.width : 0) - (adapterDropdown.visible ? adapterDropdown.width + Theme.spacingS : 0))
+             height: parent.height
+         }
+ 
+@@ -150,6 +152,23 @@
+ 
+         Item {
+             width: adapterDropdown.visible ? Theme.spacingS : 0
++            height: parent.height
++        }
++
++        DankToggle {
++            id: powerToggle
++            anchors.verticalCenter: parent.verticalCenter
++            checked: BluetoothService.enabled
++            enabled: BluetoothService.available
++            onToggled: {
++                if (BluetoothService.enabled && BluetoothService.adapter?.discovering)
++                    BluetoothService.adapter.discovering = false;
++                BluetoothService.toggleBluetooth();
++            }
++        }
++
++        Item {
++            width: Theme.spacingS
+             height: parent.height
+         }
+ 

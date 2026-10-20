@@ -18,6 +18,9 @@
         substituteInPlace $out/share/quickshell/dms/Modules/ControlCenter/Components/RoseNvidiaMetrics.qml \
           --replace-fail '@nvidiaMetricsPython@' '${pkgs.python3}/bin/python' \
           --replace-fail '@nvidiaMetricsScript@' '${../../../scripts/rose-pine-nvidia-metrics.py}'
+        substituteInPlace $out/share/quickshell/dms/Modules/ControlCenter/Components/RoseFanMetrics.qml \
+          --replace-fail '@fanMetricsPython@' '${pkgs.python3}/bin/python' \
+          --replace-fail '@fanMetricsScript@' '${../../../scripts/rose-pine-fan-metrics.py}'
       '';
   });
   calculatorSource = pkgs.fetchFromGitHub {
