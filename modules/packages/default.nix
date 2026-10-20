@@ -9,12 +9,14 @@
     chafa
     dnsutils
     ffmpeg-full
+    file
     fd
     git
     ghostscript_headless
     home-manager
     imagemagick
     inetutils
+    jq
     killall
     lsof
     neovim
