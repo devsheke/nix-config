@@ -79,6 +79,20 @@ in
 
     services.playerctld.enable = true;
 
+    services.hyprsunset = {
+      enable = true;
+      settings.profile = [
+        {
+          time = "08:00";
+          identity = true;
+        }
+        {
+          time = "18:30";
+          temperature = 4500;
+        }
+      ];
+    };
+
     home.sessionVariables = {
       QT_QPA_PLATFORMTHEME = pkgs.lib.mkForce "qt5ct;qt6ct";
     };
