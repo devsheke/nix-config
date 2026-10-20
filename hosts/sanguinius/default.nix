@@ -52,6 +52,8 @@
 
   # Use latest kernel.
   boot.kernelPackages = pkgs.linuxPackages_latest;
+  # HP's numeric sensor WMI interface needs this driver loaded explicitly.
+  boot.kernelModules = [ "hp-wmi-sensors" ];
 
   networking = {
     hostName = "sanguinius"; # Define your hostname.
