@@ -66,25 +66,20 @@
     light = theme;
   };
   sessionDefaults = json.generate "rose-pine-shell-session.json" {
-    configVersion = 4; # DMS 1.6.2 session schema
+    configVersion = 7; # DMS 2.0 session schema
     isLightMode = false;
     themeModeAutoEnabled = false;
-    wallpaperPath = toString cfg.wallpaper;
     wallpaperPathDark = toString cfg.wallpaper;
     wallpaperPathLight = toString cfg.wallpaper;
     wallpaperCyclingEnabled = false;
     terminalOverride = "ghostty";
-    pinnedApps = cfg.pinnedApps;
+    dockPins.dock = cfg.pinnedApps;
   };
   seedSession = pkgs.writeShellScript "rose-pine-shell-seed-session" ''
     set -eu
-    state_dir="''${XDG_STATE_HOME:-$HOME/.local/state}/DankMaterialShell"
-    ${pkgs.coreutils}/bin/install -d -m 700 "$state_dir"
-    # Appearance is immutable; runtime state must be a regular, writable file.
-    if [ ! -e "$state_dir/session.json" ]; then
-      ${pkgs.coreutils}/bin/install -m 600 ${sessionDefaults} "$state_dir/session.json"
-    fi
-    ${pkgs.python3}/bin/python ${../../../scripts/migrate-rose-pine-shell-session.py} "$state_dir" ${sessionDefaults}
+    state_root="''${XDG_STATE_HOME:-$HOME/.local/state}"
+    ${pkgs.python3}/bin/python ${../../../scripts/migrate-rose-pine-shell-session.py} \
+      "$state_root/dms" ${sessionDefaults} --legacy-dir "$state_root/DankMaterialShell"
     ${pkgs.coreutils}/bin/install -d -m 700 \
       "''${XDG_DATA_HOME:-$HOME/.local/share}/khal/calendars/personal"
   '';
@@ -143,242 +138,350 @@ in {
         disablePersist = true;
       };
 
+      # Native DMS 2.0 settings (schema 42); widget options belong to instances.
       settings = {
-        configVersion = 18; # DMS 1.6.2 settings schema
-        currentThemeName = "custom";
-        customThemeFile = toString themeFile;
-        runDmsMatugenTemplates = false;
-        runUserMatugenTemplates = false;
-        fontFamily = config.stylix.fonts.monospace.name;
-        monoFontFamily = config.stylix.fonts.monospace.name;
-        fontScale = 1.0;
-        focusedWindowSize = 0;
-        iconThemeDark = config.gtk.iconTheme.name;
-        iconThemeLight = config.gtk.iconTheme.name;
-        syncModeWithPortal = false;
-        cornerRadius = 16;
-        popupTransparency = 0.90;
-        dockTransparency = 0.80;
-        blurEnabled = true;
-        blurForegroundLayers = true;
-        foregroundLayerTransparency = 0.90;
-        blurBorderEnabled = true;
-        blurBorderColor = "outline";
-        blurBorderOpacity = 0.35;
-        widgetBackgroundColor = "sc";
-        m3ElevationIntensity = 6;
-        m3ElevationOpacity = 25;
-        barElevationEnabled = false;
-        animationSpeed = 4; # AnimationSpeed.Custom
-        customAnimationDuration = 180;
-        popoutCustomAnimationDuration = 180;
-        modalCustomAnimationDuration = 180;
-        notificationAnimationSpeed = 4;
-        notificationCustomAnimationDuration = 180;
-        springBounce = 0;
-        enableRippleEffects = false;
-        soundsEnabled = false;
-
-        clockFormat = "24h";
-        clockDateFormat = "ddd MMM dd HH:mm yyyy";
-        showSeconds = false;
-        showWorkspaceIndex = false;
-        showWorkspaceApps = false;
-        groupWorkspaceApps = true;
-        groupActiveWorkspaceApps = true;
-        workspaceScrolling = true;
-        showWeather = false;
-        weatherEnabled = false;
-        useAutoLocation = false;
-        showClipboard = false;
-        showCpuUsage = false;
-        showMemUsage = false;
-        showMusic = true;
+        acLockTimeout = 0;
+        acMonitorTimeout = 0;
+        acSuspendTimeout = 0;
         audioVisualizerEnabled = false;
-        trayMaxVisibleItems = 4;
-        trayIconSpacing = 4;
-        showBatteryPercent = true;
-        batteryStyle = "icon";
-        controlCenterShowNetworkIcon = false;
-        controlCenterShowBluetoothIcon = false;
-        controlCenterShowAudioIcon = false;
-        controlCenterShowMicrophoneIcon = false;
-        controlCenterShowBrightnessIcon = false;
-        controlCenterShowBatteryIcon = false;
-        controlCenterShowPrinterIcon = false;
-        controlCenterShowIdleInhibitorIcon = false;
-        controlCenterShowDoNotDisturbIcon = false;
-        controlCenterShowVpnIcon = false;
-        controlCenterShowScreenSharingIcon = false;
-        controlCenterShowAudioPercent = false;
-        calendarBackend = "khal";
-        defaultTaskCalendarId = "personal";
-        controlCenterWidgets = [
-          {
-            id = "volumeSlider";
-            enabled = true;
-            width = 50;
-          }
-          {
-            id = "brightnessSlider";
-            enabled = true;
-            width = 50;
-          }
-          {
-            id = "wifi";
-            enabled = true;
-            width = 50;
-          }
-          {
-            id = "bluetooth";
-            enabled = true;
-            width = 50;
-          }
-          {
-            id = "audioOutput";
-            enabled = true;
-            width = 50;
-          }
-          {
-            id = "audioInput";
-            enabled = true;
-            width = 50;
-          }
-          {
-            id = "battery"; # Includes the power profile selector.
-            enabled = true;
-            width = 50;
-          }
-          {
-            id = "doNotDisturb";
-            enabled = true;
-            width = 50;
-          }
-        ];
-        dashTabs = [
-          {
-            id = "overview";
-            enabled = true;
-          }
-          {
-            id = "media";
-            enabled = true;
-          }
-          {
-            id = "wallpaper";
-            enabled = true;
-          }
-          {
-            id = "weather";
-            enabled = false;
-          }
-          {
-            id = "settings";
-            enabled = true;
-          }
-        ];
-
         barConfigs = [
           {
-            id = "default";
-            name = "Rose Pine Menu Bar";
+            attachToScreenEdge = true;
+            autoHide = false;
+            barInsetPadding = 0;
+            barLengthPadding = 0;
+            borderEnabled = false;
+            bottomGap = 0;
+            centerWidgets = [ "clock" ];
             enabled = true;
-            position = 0;
-            screenPreferences = ["all"];
-            showOnLastDisplay = true;
+            fontScale = 1.1;
+            hoverPopouts = false;
+            iconScale = 1;
+            id = "default";
+            innerPadding = 0;
             leftWidgets = [
               "powerMenuButton"
-              "workspaceSwitcher"
-              "focusedWindow"
+              {
+                id = "workspaceSwitcher";
+                enabled = true;
+                showWorkspaceIndex = false;
+                showWorkspaceApps = false;
+                groupWorkspaceApps = true;
+                groupActiveWorkspaceApps = true;
+              }
+              {
+                id = "focusedWindow";
+                enabled = true;
+                focusedWindowSize = 0;
+              }
             ];
-            centerWidgets = ["clock"];
+            name = "Rose Pine Menu Bar";
+            popupGapsAuto = false;
+            popupGapsManual = 8;
+            position = 0;
             rightWidgets = [
               "music"
               "wifiButton"
               "bluetoothButton"
               "volumeButton"
               "systemMetricsButton"
-              "battery"
+              {
+                id = "battery";
+                enabled = true;
+                showBatteryPercent = true;
+                batteryStyle = "icon";
+              }
               "notificationButton"
-              "controlCenterButton"
-              "systemTray"
+              {
+                id = "controlCenterButton";
+                enabled = true;
+                showNetworkIcon = false;
+                showVpnIcon = false;
+                showBluetoothIcon = false;
+                showAudioIcon = false;
+                showAudioPercent = false;
+                showBrightnessIcon = false;
+                showBatteryIcon = false;
+                showPrinterIcon = false;
+                showScreenSharingIcon = false;
+                showIdleInhibitorIcon = false;
+                showDoNotDisturbIcon = false;
+                controlCenterGroupOrder = [ ];
+              }
+              {
+                id = "systemTray";
+                enabled = true;
+                trayMaxVisibleItems = 4;
+                trayIconSpacing = 4;
+              }
             ];
-            spacing = 4;
-            innerPadding = 0;
-            barInsetPadding = 0;
-            barLengthPadding = 0;
-            bottomGap = 0;
-            attachToScreenEdge = true;
-            squareCorners = true;
-            transparency = 0.85;
-            widgetTransparency = 0.0;
-            widgetPadding = 6;
-            fontScale = 1.10;
-            iconScale = 1.0;
-            autoHide = false;
-            visible = true;
-            borderEnabled = false;
-            widgetOutlineEnabled = false;
-            useOverlayLayer = false;
+            screenPreferences = [ "all" ];
             scrollEnabled = true;
             scrollYBehavior = "workspace";
-            popupGapsAuto = false;
-            popupGapsManual = 8;
             shadowIntensity = 0;
-            hoverPopouts = false;
+            showOnLastDisplay = true;
+            spacing = 4;
+            squareCorners = true;
+            transparency = 0.85;
+            useOverlayLayer = false;
+            visible = true;
+            widgetOutlineEnabled = false;
+            widgetPadding = 6;
+            widgetTransparency = 0;
+            followInterfaceStyle = false;
+            widgetFollowInterfaceStyle = false;
           }
         ];
-        showDock = true;
-        dockPosition = 1; # Position.Bottom
-        dockAutoHide = true;
-        dockSmartAutoHide = false;
-        dockUseOverlayLayer = false;
-        dockShowOnFullscreen = false;
-        dockGroupByApp = true;
-        dockSeparatePinnedAndRunningApps = false;
-        dockRestoreSpecialWorkspaceOnClick = true;
-        dockIconSize = 44;
-        dockSpacing = 8;
-        dockBottomGap = 12;
-        dockIndicatorStyle = "circle";
-        dockBorderEnabled = true;
-        dockBorderColor = "outline";
-        dockBorderOpacity = 0.35;
-        screenPreferences.dock = ["all"];
-        launcherStyle = "spotlight";
-        spotlightModalViewMode = "list";
-        dankLauncherV2Size = "compact";
-        launcherUseOverlayLayer = true;
-        rememberLastQuery = false;
-        frameEnabled = false;
-
-        notificationHistoryEnabled = true;
-        notificationHistoryMaxCount = 100;
-        notificationDndAllowCritical = true;
-        notificationPopupPosition = 0; # Top right
-        osdVolumeEnabled = true;
-        osdBrightnessEnabled = true;
-        osdMicMuteEnabled = true;
-        osdAlwaysShowValue = true;
+        barElevationEnabled = false;
+        batteryLockTimeout = 0;
+        batteryMonitorTimeout = 0;
+        batterySuspendTimeout = 0;
+        blurBorderColor = "outline";
+        blurBorderEnabled = true;
+        blurBorderOpacity = 0.35;
+        blurEnabled = true;
+        blurForegroundLayers = true;
+        calendarBackend = "khal";
+        clockDateFormat = "ddd MMM dd HH:mm yyyy";
+        clockFormat = "24h";
+        configVersion = 42;
+        controlCenterWidgets = [
+          {
+            id = "user";
+            enabled = true;
+            w = 5;
+            h = 1;
+          }
+          {
+            id = "settings";
+            enabled = true;
+            w = 1;
+            h = 1;
+            small = true;
+          }
+          {
+            id = "lock";
+            enabled = true;
+            w = 1;
+            h = 1;
+            small = true;
+          }
+          {
+            id = "power";
+            enabled = true;
+            w = 1;
+            h = 1;
+            small = true;
+          }
+          {
+            enabled = true;
+            id = "volumeSlider";
+            w = 4;
+            h = 1;
+          }
+          {
+            enabled = true;
+            id = "brightnessSlider";
+            w = 4;
+            h = 1;
+          }
+          {
+            enabled = true;
+            id = "wifi";
+            w = 4;
+            h = 1;
+          }
+          {
+            enabled = true;
+            id = "bluetooth";
+            w = 4;
+            h = 1;
+          }
+          {
+            enabled = true;
+            id = "audioOutput";
+            w = 4;
+            h = 1;
+          }
+          {
+            enabled = true;
+            id = "audioInput";
+            w = 4;
+            h = 1;
+          }
+          {
+            enabled = true;
+            id = "battery";
+            w = 4;
+            h = 1;
+          }
+          {
+            enabled = true;
+            id = "doNotDisturb";
+            w = 4;
+            h = 1;
+          }
+          {
+            id = "edit";
+            enabled = true;
+            w = 1;
+            h = 1;
+            small = true;
+          }
+          {
+            id = "runningApps";
+            enabled = true;
+            w = 4;
+            h = 1;
+            small = true;
+            col = 0;
+            row = 6;
+          }
+        ];
+        currentThemeName = "custom";
         customPowerActionLock = "${pkgs.hyprlock}/bin/hyprlock";
-        loginctlLockIntegration = false;
+        customThemeFile = toString themeFile;
+        dankLauncherV2Size = "compact";
+        dashTabs = [
+          {
+            enabled = true;
+            id = "overview";
+          }
+          {
+            enabled = true;
+            id = "media";
+          }
+          {
+            enabled = true;
+            id = "wallpaper";
+          }
+          {
+            enabled = false;
+            id = "weather";
+          }
+          {
+            enabled = true;
+            id = "settings";
+          }
+        ];
+        defaultTaskCalendarId = "personal";
+        enableRippleEffects = false;
+        fontFamily = config.stylix.fonts.monospace.name;
+        fontScale = 1;
+        foregroundLayerTransparency = 0.9;
+        frameEnabled = false;
+        iconThemeDark = config.gtk.iconTheme.name;
+        iconThemeLight = config.gtk.iconTheme.name;
+        launcherStyle = "spotlight";
+        launcherUseOverlayLayer = true;
         lockAtStartup = false;
         lockBeforeSuspend = false;
-        acMonitorTimeout = 0;
-        acLockTimeout = 0;
-        acSuspendTimeout = 0;
-        batteryMonitorTimeout = 0;
-        batteryLockTimeout = 0;
-        batterySuspendTimeout = 0;
-        powerMenuActions = [
-          "lock"
-          "suspend"
-          "logout"
-          "reboot"
-          "poweroff"
-        ];
-        updaterHideWidget = true;
+        loginctlLockIntegration = false;
+        m3ElevationIntensity = 6;
+        m3ElevationOpacity = 25;
+        monoFontFamily = config.stylix.fonts.monospace.name;
+        notificationDndAllowCritical = true;
+        notificationHistoryEnabled = true;
+        notificationHistoryMaxCount = 100;
+        notificationPopupPosition = 0;
+        osdAlwaysShowValue = true;
+        osdBrightnessEnabled = true;
+        osdMicMuteEnabled = true;
+        osdVolumeEnabled = true;
+        popupTransparency = 0.9;
+        powerMenuActions = [ "lock" "suspend" "logout" "reboot" "poweroff" ];
+        rememberLastQuery = false;
+        runDmsMatugenTemplates = false;
+        runUserMatugenTemplates = false;
+        screenPreferences = { };
+        showSeconds = false;
+        soundsEnabled = false;
+        springBounce = 0;
+        syncModeWithPortal = false;
         updaterCheckOnStart = false;
+        useAutoLocation = false;
+        weatherEnabled = false;
+        widgetBackgroundColor = "sc";
+        radiusStrength = 50;
+        dockConfigs = [
+          {
+            id = "dock";
+            name = "Dock";
+            enabled = true;
+            screenPreferences = [ "all" ];
+            showOnLastDisplay = true;
+            position = 1;
+            mode = "compact";
+            taskbarAlign = "center";
+            widgetExpansion = "popout";
+            iconSize = 44;
+            spacing = 8;
+            itemSpacing = 4;
+            margin = 0;
+            bottomGap = 12;
+            transparency = 0.8;
+            followInterfaceStyle = false;
+            autoHide = true;
+            smartAutoHide = false;
+            useOverlayLayer = false;
+            editOnRightClick = false;
+            showOnFullscreen = false;
+            openOnOverview = false;
+            groupByApp = true;
+            separatePinnedAndRunningApps = false;
+            restoreSpecialWorkspaceOnClick = true;
+            isolateDisplays = false;
+            indicatorStyle = "circle";
+            borderEnabled = true;
+            borderColor = "outline";
+            borderOpacity = 0.35;
+            borderThickness = 1;
+            launcherEnabled = false;
+            launcherLogoMode = "apps";
+            launcherLogoCustomPath = "";
+            launcherLogoColorOverride = "";
+            launcherLogoSizeOffset = 0;
+            launcherLogoBrightness = 0.5;
+            launcherLogoContrast = 1;
+            maxVisibleApps = 0;
+            maxVisibleRunningApps = 0;
+            showOverflowBadge = true;
+            showTrash = false;
+            trashFileManager = "default";
+            trashCustomCommand = "";
+            magnification = false;
+            magnificationScale = 130;
+            magnificationProfile = "parabolic";
+            magnificationExpand = false;
+            order = [ ];
+            widgets = [
+              {
+                id = "dock_launcher";
+                widgetId = "dockLauncher";
+                enabled = true;
+              }
+              {
+                id = "dock_apps";
+                widgetId = "appsDock";
+                enabled = true;
+              }
+              {
+                id = "dock_trash";
+                widgetId = "dockTrash";
+                enabled = true;
+              }
+            ];
+          }
+        ];
+        animationDuration = 180;
+        notificationAnimationDuration = 180;
+        blurBorderSeeded = true;
+        popoutAnimationDuration = 180;
+        modalAnimationDuration = 180;
+        modalDarkenBackground = false;
+        spotlightSectionViewModes = {
+          apps = "list";
+        };
       };
     };
 

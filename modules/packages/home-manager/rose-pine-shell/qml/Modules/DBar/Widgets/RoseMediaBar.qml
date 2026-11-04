@@ -1,10 +1,11 @@
 import QtQuick
 import qs.Common
-import qs.Modules.Plugins
+import qs.Modules.SurfaceWidgets
 import qs.Services
+import qs.DCommon.Widgets
 import qs.Widgets
 
-BasePill {
+BarPill {
     id: root
     property bool compactMode: false
     property real maxLabelWidth: 220
@@ -42,7 +43,7 @@ BasePill {
     content: Component {
         Row {
             spacing: 6
-            DankIcon { anchors.verticalCenter: parent.verticalCenter; name: "music_note"; size: 14; color: Theme.widgetIconColor }
+            DIcon { anchors.verticalCenter: parent.verticalCenter; name: "music_note"; size: 14; color: Theme.widgetIconColor }
             StyledText {
                 visible: !root.compactMode
                 width: Math.min(root.maxLabelWidth, implicitWidth)

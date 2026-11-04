@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import qs.Common
+import qs.DCommon.Widgets
 import qs.Widgets
 
 Column {
@@ -23,7 +24,7 @@ Column {
     }
     RowLayout {
         width: parent.width
-        DankActionButton { iconName: "chevron_left"; buttonSize: 32; onClicked: root.shift(-1) }
+        DActionButton { iconName: "chevron_left"; buttonSize: 32; onClicked: root.shift(-1) }
         StyledText {
             text: Qt.formatDate(root.month, "MMMM yyyy")
             Layout.fillWidth: true
@@ -31,7 +32,7 @@ Column {
             color: Theme.surfaceText
             font.pixelSize: Theme.fontSizeMedium
         }
-        DankActionButton { iconName: "chevron_right"; buttonSize: 32; onClicked: root.shift(1) }
+        DActionButton { iconName: "chevron_right"; buttonSize: 32; onClicked: root.shift(1) }
     }
     GridLayout {
         columns: 7

@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Common
 import qs.Services
+import qs.DCommon.Widgets
 import qs.Widgets
 
 Column {
@@ -45,7 +46,7 @@ Column {
         property string value: ""
         width: parent.width
         spacing: 10
-        DankIcon { name: parent.iconName; size: 18; color: Theme.primary; Layout.alignment: Qt.AlignTop }
+        DIcon { name: parent.iconName; size: 18; color: Theme.primary; Layout.alignment: Qt.AlignTop }
         Column {
             Layout.fillWidth: true
             spacing: 3
@@ -55,7 +56,7 @@ Column {
     }
     Row {
         spacing: 10
-        DankIcon { name: "speed"; size: 20; color: Theme.primary }
+        DIcon { name: "speed"; size: 20; color: Theme.primary }
         StyledText { text: "Stats"; font.pixelSize: Theme.fontSizeLarge; color: Theme.surfaceText }
     }
     StyledText { visible: !DgopService.dgopAvailable; text: "Monitoring unavailable"; color: Theme.surfaceVariantText }

@@ -1,10 +1,12 @@
 import QtQuick
+import Quickshell.Wayland
 import qs.Common
 import qs.Modules.ControlCenter.Components
 import qs.Services
+import qs.DCommon.Widgets
 import qs.Widgets
 
-DankPopout {
+DPopout {
     id: root
     property string kind: "wifi"
     property string loadedKind: ""
@@ -13,7 +15,11 @@ DankPopout {
     layerNamespace: "dms:rose-panel"
     popupWidth: kind === "calendar" ? 360 : kind === "metrics" ? 460 : 420
     popupHeight: Math.min((triggerScreen?.height ?? 1080) - 100, (contentLoader.item?.implicitHeight ?? 380))
-    backgroundInteractive: !NetworkService.credentialsRequested && !PopoutService.wifiPasswordModal?.shouldBeVisible && !PopoutService.bluetoothPairingModal?.shouldBeVisible
+    readonly property bool externalModalOpen: NetworkService.credentialsRequested || (PopoutService.wifiPasswordModal?.shouldBeVisible ?? false) || (PopoutService.bluetoothPairingModal?.shouldBeVisible ?? false) || (PopoutService.polkitAuthModal?.visible ?? false)
+    contentHandlesKeys: true
+    customKeyboardFocus: externalModalOpen ? WlrKeyboardFocus.None : null
+    backgroundInteractive: !externalModalOpen && !(contentLoader.item?.dialogOpen ?? false)
+    hoverDismissSuspended: !backgroundInteractive
     onBackgroundClicked: close()
     Component.onCompleted: loadedKind = kind
     onKindChanged: {
@@ -22,13 +28,20 @@ DankPopout {
         if (shouldBeVisible && kind === "wifi" && NetworkService.wifiEnabled) NetworkService.scanWifi();
     }
     onShouldBeVisibleChanged: {
+        if (shouldBeVisible) Qt.callLater(() => contentLoader.item?.forceActiveFocus());
         if (shouldBeVisible && kind === "wifi" && NetworkService.wifiEnabled) NetworkService.scanWifi();
         if (!shouldBeVisible && kind === "bluetooth" && BluetoothService.adapter?.discovering) BluetoothService.adapter.discovering = false;
     }
     content: Component {
-        Item {
+        FocusScope {
+            focus: root.shouldBeVisible
+            Keys.onEscapePressed: event => {
+                root.close();
+                event.accepted = true;
+            }
+            readonly property bool dialogOpen: panelLoader.item?.dialogOpen ?? false
             implicitHeight: panelLoader.item ? panelLoader.item.implicitHeight + 32 : 380
-            DankFlickable {
+            DFlickable {
                 anchors.fill: parent
                 contentWidth: width
                 contentHeight: panelLoader.item ? panelLoader.item.implicitHeight + 32 : 380

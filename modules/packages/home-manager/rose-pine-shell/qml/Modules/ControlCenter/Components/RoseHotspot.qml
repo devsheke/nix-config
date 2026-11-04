@@ -3,6 +3,7 @@ import QtQuick.Controls
 import qs.Common
 import qs.Modals.Common
 import qs.Services
+import qs.DCommon.Widgets
 import qs.Widgets
 
 Column {
@@ -30,8 +31,8 @@ Column {
         text: !NetworkService.hotspotAvailable ? "Hotspot is unavailable on the current adapter." : root.busy ? "Starting…" : NetworkService.hotspotEnabled ? "Sharing as " + NetworkService.hotspotSSID : NetworkService.hotspotConfigured ? NetworkService.hotspotSSID + " · Off" : "Set up a secured Wi-Fi hotspot."
         color: Theme.surfaceVariantText
     }
-    DankTextField { id: ssid; width: parent.width; visible: root.editing; text: NetworkService.hotspotSSID || "Sanguinius"; placeholderText: "Network name"; maximumLength: 32 }
-    DankTextField { id: password; width: parent.width; visible: root.editing; placeholderText: "Password · 8–63 characters"; echoMode: TextInput.Password; maximumLength: 63 }
+    DTextField { id: ssid; width: parent.width; visible: root.editing; text: NetworkService.hotspotSSID || "Sanguinius"; placeholderText: "Network name"; maximumLength: 32 }
+    DTextField { id: password; width: parent.width; visible: root.editing; placeholderText: "Password · 8–63 characters"; echoMode: TextInput.Password; maximumLength: 63 }
     Rectangle {
         width: parent.width
         height: 40

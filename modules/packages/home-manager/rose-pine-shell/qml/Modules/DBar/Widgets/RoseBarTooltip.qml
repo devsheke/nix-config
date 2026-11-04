@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell
 import qs.Widgets
 
-DankTooltip {
+DTooltip {
     id: root
     // A separate, input-transparent surface cannot steal the bar's hover.
     mask: Region {}

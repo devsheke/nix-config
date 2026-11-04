@@ -5,11 +5,18 @@ import qs.Modules.ControlCenter.Components
 import qs.Modules.ControlCenter.Details
 import qs.Modules.ControlCenter.Widgets
 import qs.Services
+import qs.DCommon.Widgets
 import qs.Widgets
 
 Rectangle {
     id: root
     required property var host
+    focus: host.shouldBeVisible
+    Keys.onEscapePressed: event => {
+        if (root.expanded) root.host.collapseAll();
+        else root.host.close();
+        event.accepted = true;
+    }
     property alias bluetoothCodecSelector: codecSelector
     property alias audioPortSelector: portSelector
     readonly property bool expanded: host.expandedSection.length > 0
@@ -33,19 +40,19 @@ Rectangle {
             anchors.fill: parent
             anchors.margins: 10
             spacing: 8
-            DankIcon { name: tile.iconName; size: 18; color: tile.active ? Theme.primaryText : Theme.surfaceText }
+            DIcon { name: tile.iconName; size: 18; color: tile.active ? Theme.primaryText : Theme.surfaceText }
             Column {
                 Layout.fillWidth: true
                 spacing: 2
                 StyledText { width: parent.width; text: tile.label; elide: Text.ElideRight; font.pixelSize: Theme.fontSizeSmall; color: tile.active ? Theme.primaryText : Theme.surfaceText }
                 StyledText { width: parent.width; text: tile.subtitle; elide: Text.ElideRight; font.pixelSize: 11; color: tile.active ? Theme.primaryText : Theme.surfaceVariantText }
             }
-            DankActionButton { iconName: "chevron_right"; iconSize: 14; buttonSize: 22; iconColor: tile.active ? Theme.primaryText : Theme.surfaceText; onClicked: tile.detailsRequested() }
+            DActionButton { iconName: "chevron_right"; iconSize: 14; buttonSize: 22; iconColor: tile.active ? Theme.primaryText : Theme.surfaceText; onClicked: tile.detailsRequested() }
         }
         MouseArea { id: hover; anchors.fill: parent; z: -1; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: tile.toggled() }
     }
 
-    DankFlickable {
+    DFlickable {
         anchors.fill: parent
         contentWidth: width
         contentHeight: body.implicitHeight + 32
@@ -60,9 +67,9 @@ Rectangle {
             RowLayout {
                 width: parent.width
                 height: 28
-                DankActionButton { visible: root.expanded; iconName: "arrow_back"; buttonSize: 28; onClicked: root.host.collapseAll() }
+                DActionButton { visible: root.expanded; iconName: "arrow_back"; buttonSize: 28; onClicked: root.host.collapseAll() }
                 StyledText { text: root.expanded ? "Controls" : "Control Center"; Layout.fillWidth: true; color: Theme.surfaceText; font.pixelSize: Theme.fontSizeLarge }
-                DankActionButton { iconName: "settings"; buttonSize: 28; onClicked: { root.host.close(); PopoutService.openSettingsWithTab("appearance"); } }
+                DActionButton { iconName: "settings"; buttonSize: 28; onClicked: { root.host.close(); PopoutService.openSettingsWithTab("appearance"); } }
             }
             RoseMediaCard { width: parent.width; visible: !root.expanded; live: root.host.shouldBeVisible }
             Grid {
@@ -113,23 +120,23 @@ Rectangle {
             Rectangle {
                 width: parent.width; height: 70; radius: 16; color: Theme.nestedSurface; visible: !root.expanded
                 StyledText { x: 12; y: 8; text: "Display brightness"; color: Theme.surfaceText; font.pixelSize: Theme.fontSizeSmall }
-                BrightnessSliderRow { x: 8; y: 26; width: parent.width - 16; screenName: root.host.triggerScreen?.name ?? ""; parentScreen: root.host.triggerScreen; onIconClicked: root.host.toggleSection("brightness") }
+                BrightnessSliderRow { x: 8; y: 26; width: parent.width - 16; screenName: root.host.triggerScreen?.name ?? ""; host: root.host; onIconClicked: root.host.toggleSection("brightness") }
             }
             Rectangle {
                 width: parent.width; height: 70; radius: 16; color: Theme.nestedSurface; visible: !root.expanded
                 StyledText { x: 12; y: 8; text: "Sound"; color: Theme.surfaceText; font.pixelSize: Theme.fontSizeSmall }
-                DankActionButton { anchors.right: parent.right; anchors.rightMargin: 8; y: 2; iconName: "chevron_right"; buttonSize: 24; onClicked: root.host.toggleSection("audio") }
+                DActionButton { anchors.right: parent.right; anchors.rightMargin: 8; y: 2; iconName: "chevron_right"; buttonSize: 24; onClicked: root.host.toggleSection("audio") }
                 AudioSliderRow { x: 8; y: 26; width: parent.width - 16 }
             }
             Rectangle {
                 width: parent.width; height: 56; radius: 16; color: Theme.nestedSurface; visible: !root.expanded
-                DankIcon { x: 16; anchors.verticalCenter: parent.verticalCenter; name: BatteryService.getBatteryIcon(); size: 20; color: Theme.primary }
+                DIcon { x: 16; anchors.verticalCenter: parent.verticalCenter; name: BatteryService.getBatteryIcon(); size: 20; color: Theme.primary }
                 Column {
                     x: 58; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 104; spacing: 2
                     StyledText { text: BatteryService.batteryAvailable ? BatteryService.batteryStatus : "Power"; color: Theme.surfaceText; font.pixelSize: Theme.fontSizeSmall }
                     StyledText { text: PowerProfileWatcher.available ? Theme.getPowerProfileLabel(PowerProfileWatcher.currentProfile) : "Power profiles unavailable"; color: Theme.surfaceVariantText; font.pixelSize: 11 }
                 }
-                DankActionButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; anchors.rightMargin: 10; iconName: "chevron_right"; buttonSize: 28; onClicked: root.host.toggleSection("battery") }
+                DActionButton { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; anchors.rightMargin: 10; iconName: "chevron_right"; buttonSize: 28; onClicked: root.host.toggleSection("battery") }
                 MouseArea { anchors.fill: parent; z: -1; cursorShape: Qt.PointingHandCursor; onClicked: root.host.toggleSection("battery") }
             }
             Loader {
@@ -139,6 +146,6 @@ Rectangle {
             }
         }
     }
-    BluetoothCodecSelector { id: codecSelector; anchors.fill: parent; visible: false; z: 20 }
-    AudioPortSelector { id: portSelector; anchors.fill: parent; visible: false; z: 20 }
+    BluetoothCodecSelector { id: codecSelector; anchors.fill: parent; z: 20 }
+    AudioPortSelector { id: portSelector; anchors.fill: parent; z: 20 }
 }

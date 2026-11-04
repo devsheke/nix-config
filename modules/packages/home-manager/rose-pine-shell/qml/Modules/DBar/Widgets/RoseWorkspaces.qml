@@ -98,8 +98,8 @@ Item {
                 onEntered: tooltip.showFor(square.label, square, root.parentScreen)
                 onExited: tooltip.hide()
                 onWheel: event => {
-                    if (!SettingsData.workspaceScrolling) { event.accepted = false; return; }
-                    const step = (event.angleDelta.y > 0 ? -1 : 1) * (SettingsData.reverseScrolling ? -1 : 1);
+                    if (!(barConfig?.scrollEnabled ?? true)) { event.accepted = false; return; }
+                    const step = (event.angleDelta.y > 0 ? -1 : 1) * (SettingsData.widgetOption("workspaceSwitcher", SettingsData.barWidgetEntry(barConfig, "workspaceSwitcher"), "reverseScrolling") ? -1 : 1);
                     const candidates = step < 0 ? root.workspaceIds.slice().reverse() : root.workspaceIds;
                     const next = candidates.find(id => step < 0 ? id < root.activeId : id > root.activeId);
                     if (next !== undefined)

@@ -1,103 +1,105 @@
---- a/Modules/DankBar/DankBarContent.qml
-+++ b/Modules/DankBar/DankBarContent.qml
-@@ -672,7 +672,11 @@
-             "notepadButton": notepadButtonComponent,
-             "colorPicker": colorPickerComponent,
-             "systemUpdate": systemUpdateComponent,
--            "powerMenuButton": powerMenuButtonComponent
-+            "powerMenuButton": powerMenuButtonComponent,
-+            "wifiButton": wifiButtonComponent,
-+            "bluetoothButton": bluetoothButtonComponent,
-+            "volumeButton": volumeButtonComponent,
-+            "systemMetricsButton": systemMetricsButtonComponent
-         };
+--- a/Modules/SurfaceWidgets/SurfaceWidgetFactory.qml
++++ b/Modules/SurfaceWidgets/SurfaceWidgetFactory.qml
+@@ -60,7 +60,7 @@
+         if (loader.item)
+             return loader.item;
  
-         let pluginMap = PluginService.getWidgetComponents();
-@@ -714,7 +718,11 @@
-             "notepadButtonComponent": notepadButtonComponent,
-             "colorPickerComponent": colorPickerComponent,
-             "systemUpdateComponent": systemUpdateComponent,
--            "powerMenuButtonComponent": powerMenuButtonComponent
-+            "powerMenuButtonComponent": powerMenuButtonComponent,
-+            "wifiButtonComponent": wifiButtonComponent,
-+            "bluetoothButtonComponent": bluetoothButtonComponent,
-+            "volumeButtonComponent": volumeButtonComponent,
-+            "systemMetricsButtonComponent": systemMetricsButtonComponent
-         })
+-        const pairs = [[PopoutService.appDrawerLoader, PopoutService.appDrawerPopout], [PopoutService.batteryPopoutLoader, PopoutService.batteryPopout], [PopoutService.clipboardHistoryPopoutLoader, PopoutService.clipboardHistoryPopout], [PopoutService.controlCenterLoader, PopoutService.controlCenterPopout], [PopoutService.dankDashPopoutLoader, PopoutService.dankDashPopout], [PopoutService.layoutPopoutLoader, PopoutService.layoutPopout], [PopoutService.notificationCenterLoader, PopoutService.notificationCenterPopout], [PopoutService.processListPopoutLoader, PopoutService.processListPopout], [PopoutService.systemUpdateLoader, PopoutService.systemUpdatePopout], [PopoutService.vpnPopoutLoader, PopoutService.vpnPopout], [PopoutService.colorPickerPopoutLoader, PopoutService.colorPickerPopout], [PopoutService.durationPopoutLoader, PopoutService.durationPopout], [PopoutService.powerMenuPopoutLoader, PopoutService.powerMenuPopout]];
++        const pairs = [[PopoutService.rosePanelLoader, PopoutService.rosePanelPopout], [PopoutService.appDrawerLoader, PopoutService.appDrawerPopout], [PopoutService.batteryPopoutLoader, PopoutService.batteryPopout], [PopoutService.clipboardHistoryPopoutLoader, PopoutService.clipboardHistoryPopout], [PopoutService.controlCenterLoader, PopoutService.controlCenterPopout], [PopoutService.dankDashPopoutLoader, PopoutService.dankDashPopout], [PopoutService.layoutPopoutLoader, PopoutService.layoutPopout], [PopoutService.notificationCenterLoader, PopoutService.notificationCenterPopout], [PopoutService.processListPopoutLoader, PopoutService.processListPopout], [PopoutService.systemUpdateLoader, PopoutService.systemUpdatePopout], [PopoutService.vpnPopoutLoader, PopoutService.vpnPopout], [PopoutService.colorPickerPopoutLoader, PopoutService.colorPickerPopout], [PopoutService.durationPopoutLoader, PopoutService.durationPopout], [PopoutService.powerMenuPopoutLoader, PopoutService.powerMenuPopout]];
+         for (let i = 0; i < pairs.length; i++) {
+             if (loader === pairs[i][0] && pairs[i][1])
+                 return pairs[i][1];
+@@ -162,6 +162,10 @@
+             colorPickerComponent,
+             systemUpdateComponent,
+             powerMenuButtonComponent,
++            wifiButtonComponent,
++            bluetoothButtonComponent,
++            volumeButtonComponent,
++            systemMetricsButtonComponent,
+             islandComponent
+         });
  
-     Item {
-@@ -1088,7 +1096,7 @@
+@@ -313,11 +317,12 @@
      Component {
          id: workspaceSwitcherComponent
  
 -        WorkspaceSwitcher {
 +        RoseWorkspaces {
-             axis: barWindow.axis
+             axis: root.surfaceContext.axis
              screenName: _barScreenName
-             widgetHeight: barWindow.widgetThickness
-@@ -1157,14 +1165,13 @@
+-            widgetThickness: root.surfaceContext.widgetThickness
++            widgetHeight: root.surfaceContext.widgetThickness
+             barThickness: root.surfaceContext.thickness
++            barConfig: root.surfaceContext.config
+             parentScreen: root.surfaceContext.screen
+             hyprlandOverviewLoader: root.surfaceContext.hyprlandOverviewLoader
+         }
+@@ -372,13 +377,14 @@
      Component {
          id: clockComponent
  
 -        Clock {
 +        RoseClock {
              id: clockWidget
-             axis: barWindow.axis
--            compactMode: topBarContent.overlapping
-             barThickness: barWindow.effectiveBarThickness
-             widgetThickness: barWindow.widgetThickness
-             section: topBarContent.getWidgetSection(parent) || "center"
--            popoutTarget: PopoutService.dankDashPopoutLoader?.item ?? null
-+            popoutTarget: PopoutService.rosePanelLoader?.item ?? null
-             parentScreen: barWindow.screen
+             axis: root.surfaceContext.axis
+-            compactMode: root.overlapping
+             barThickness: root.surfaceContext.thickness
+             widgetThickness: root.surfaceContext.widgetThickness
+             section: root.getWidgetSection(parent) || "center"
++            barConfig: root.surfaceContext.config
++            popoutTarget: PopoutService.rosePanelPopout
+             parentScreen: root.surfaceContext.screen
  
              Component.onCompleted: {
-@@ -1180,11 +1187,11 @@
+@@ -395,13 +401,12 @@
              onClockClicked: {
-                 const section = topBarContent.getWidgetSection(parent) || "center";
-                 topBarContent.openWidgetPopout({
+                 const section = root.getWidgetSection(parent) || "center";
+                 root.openWidgetPopout({
 -                    loader: PopoutService.dankDashPopoutLoader,
 +                    loader: PopoutService.rosePanelLoader,
                      widgetItem: clockWidget,
                      section,
--                    triggerSource: topBarContent._dashTriggerSource(section, "overview"),
+                     useCenterSection: true,
+-                    triggerSource: root._dashTriggerSource(section, "overview"),
+-                    islandActivity: "home",
 -                    prepare: popout => popout.requestTab("overview"),
 +                    triggerSource: "calendar",
 +                    prepare: popout => popout.kind = "calendar",
                      mode: "click",
-                     useCenterSection: true,
                      setTriggerScreen: true
-@@ -1196,28 +1203,126 @@
+                 });
+@@ -433,28 +438,126 @@
      Component {
          id: mediaComponent
  
 -        Media {
 +        RoseMediaBar {
              id: mediaWidget
-             axis: barWindow.axis
--            compactMode: topBarContent.spacingTight || topBarContent.overlapping
-+            maxLabelWidth: Math.max(0, Math.min(220, (topBarContent.width - 300) / 2 - 400))
-+            barConfig: topBarContent.barConfig
+             axis: surfaceContext.axis
+-            compactMode: root.spacingTight || root.overlapping
++            maxLabelWidth: Math.max(0, Math.min(220, ((surfaceContext.host?.width ?? 1920) - 300) / 2 - 400))
 +            compactMode: maxLabelWidth < 64
-             barThickness: barWindow.effectiveBarThickness
-             widgetThickness: barWindow.widgetThickness
-             section: topBarContent.getWidgetSection(parent) || "center"
--            popoutTarget: PopoutService.dankDashPopoutLoader?.item ?? null
-+            popoutTarget: PopoutService.rosePanelLoader?.item ?? null
-             parentScreen: barWindow.screen
+             barThickness: surfaceContext.thickness
+             widgetThickness: surfaceContext.widgetThickness
+             section: root.getWidgetSection(parent) || "center"
++            barConfig: root.surfaceContext.config
++            popoutTarget: PopoutService.rosePanelPopout
+             parentScreen: surfaceContext.screen
              onClicked: {
-                 const section = topBarContent.getWidgetSection(parent) || "center";
-                 topBarContent.openWidgetPopout({
+                 const section = root.getWidgetSection(parent) || "center";
+                 root.openWidgetPopout({
 -                    loader: PopoutService.dankDashPopoutLoader,
 +                    loader: PopoutService.rosePanelLoader,
                      widgetItem: mediaWidget,
                      section,
--                    triggerSource: topBarContent._dashTriggerSource(section, "media"),
+                     useCenterSection: true,
+-                    triggerSource: root._dashTriggerSource(section, "media"),
+-                    islandActivity: "media",
 -                    prepare: popout => popout.requestTab("media"),
 +                    triggerSource: "media",
 +                    prepare: popout => popout.kind = "media",
                      mode: "click",
-                     useCenterSection: true,
                      setTriggerScreen: true
                  });
              }
@@ -109,17 +111,17 @@
 +        RoseStatusButton {
 +            id: statusWidget
 +            kind: "wifi"
-+            axis: barWindow.axis
-+            barThickness: barWindow.effectiveBarThickness
-+            widgetThickness: barWindow.widgetThickness
-+            barConfig: topBarContent.barConfig
-+            section: topBarContent.getWidgetSection(parent)
-+            parentScreen: barWindow.screen
-+            popoutTarget: PopoutService.rosePanelLoader?.item ?? null
-+            onClicked: topBarContent.openWidgetPopout({
++            axis: root.surfaceContext.axis
++            barThickness: root.surfaceContext.thickness
++            widgetThickness: root.surfaceContext.widgetThickness
++            barConfig: root.surfaceContext.config
++            section: root.getWidgetSection(parent)
++            parentScreen: root.surfaceContext.screen
++            popoutTarget: PopoutService.rosePanelPopout
++            onClicked: root.openWidgetPopout({
 +                loader: PopoutService.rosePanelLoader,
 +                widgetItem: statusWidget,
-+                section: topBarContent.getWidgetSection(parent),
++                section: root.getWidgetSection(parent),
 +                triggerSource: "wifi",
 +                prepare: popout => popout.kind = "wifi",
 +                mode: "click",
@@ -133,17 +135,17 @@
 +        RoseStatusButton {
 +            id: statusWidget
 +            kind: "bluetooth"
-+            axis: barWindow.axis
-+            barThickness: barWindow.effectiveBarThickness
-+            widgetThickness: barWindow.widgetThickness
-+            barConfig: topBarContent.barConfig
-+            section: topBarContent.getWidgetSection(parent)
-+            parentScreen: barWindow.screen
-+            popoutTarget: PopoutService.rosePanelLoader?.item ?? null
-+            onClicked: topBarContent.openWidgetPopout({
++            axis: root.surfaceContext.axis
++            barThickness: root.surfaceContext.thickness
++            widgetThickness: root.surfaceContext.widgetThickness
++            barConfig: root.surfaceContext.config
++            section: root.getWidgetSection(parent)
++            parentScreen: root.surfaceContext.screen
++            popoutTarget: PopoutService.rosePanelPopout
++            onClicked: root.openWidgetPopout({
 +                loader: PopoutService.rosePanelLoader,
 +                widgetItem: statusWidget,
-+                section: topBarContent.getWidgetSection(parent),
++                section: root.getWidgetSection(parent),
 +                triggerSource: "bluetooth",
 +                prepare: popout => popout.kind = "bluetooth",
 +                mode: "click",
@@ -157,17 +159,17 @@
 +        RoseStatusButton {
 +            id: statusWidget
 +            kind: "audio"
-+            axis: barWindow.axis
-+            barThickness: barWindow.effectiveBarThickness
-+            widgetThickness: barWindow.widgetThickness
-+            barConfig: topBarContent.barConfig
-+            section: topBarContent.getWidgetSection(parent)
-+            parentScreen: barWindow.screen
-+            popoutTarget: PopoutService.rosePanelLoader?.item ?? null
-+            onClicked: topBarContent.openWidgetPopout({
++            axis: root.surfaceContext.axis
++            barThickness: root.surfaceContext.thickness
++            widgetThickness: root.surfaceContext.widgetThickness
++            barConfig: root.surfaceContext.config
++            section: root.getWidgetSection(parent)
++            parentScreen: root.surfaceContext.screen
++            popoutTarget: PopoutService.rosePanelPopout
++            onClicked: root.openWidgetPopout({
 +                loader: PopoutService.rosePanelLoader,
 +                widgetItem: statusWidget,
-+                section: topBarContent.getWidgetSection(parent),
++                section: root.getWidgetSection(parent),
 +                triggerSource: "audio",
 +                prepare: popout => popout.kind = "audio",
 +                mode: "click",
@@ -181,17 +183,17 @@
 +        RoseStatusButton {
 +            id: statusWidget
 +            kind: "metrics"
-+            axis: barWindow.axis
-+            barThickness: barWindow.effectiveBarThickness
-+            widgetThickness: barWindow.widgetThickness
-+            barConfig: topBarContent.barConfig
-+            section: topBarContent.getWidgetSection(parent)
-+            parentScreen: barWindow.screen
-+            popoutTarget: PopoutService.rosePanelLoader?.item ?? null
-+            onClicked: topBarContent.openWidgetPopout({
++            axis: root.surfaceContext.axis
++            barThickness: root.surfaceContext.thickness
++            widgetThickness: root.surfaceContext.widgetThickness
++            barConfig: root.surfaceContext.config
++            section: root.getWidgetSection(parent)
++            parentScreen: root.surfaceContext.screen
++            popoutTarget: PopoutService.rosePanelPopout
++            onClicked: root.openWidgetPopout({
 +                loader: PopoutService.rosePanelLoader,
 +                widgetItem: statusWidget,
-+                section: topBarContent.getWidgetSection(parent),
++                section: root.getWidgetSection(parent),
 +                triggerSource: "metrics",
 +                prepare: popout => popout.kind = "metrics",
 +                mode: "click",
@@ -200,9 +202,59 @@
          }
      }
  
+--- a/Modules/DBar/WidgetModel.js
++++ b/Modules/DBar/WidgetModel.js
+@@ -49,6 +49,10 @@
+     "systemUpdate": "systemUpdateComponent",
+     "layout": "layoutComponent",
+     "powerMenuButton": "powerMenuButtonComponent",
++    "wifiButton": "wifiButtonComponent",
++    "bluetoothButton": "bluetoothButtonComponent",
++    "volumeButton": "volumeButtonComponent",
++    "systemMetricsButton": "systemMetricsButtonComponent",
+     "appsDock": "appsDockComponent",
+     "island": "islandComponent"
+ };
+--- a/Common/BarWidgetCatalog.qml
++++ b/Common/BarWidgetCatalog.qml
+@@ -8,6 +8,34 @@
+     id: root
+ 
+     readonly property var widgets: [
++        {
++            "id": "wifiButton",
++            "text": I18n.tr("Wi-Fi"),
++            "description": I18n.tr("Open the dedicated Wi-Fi panel"),
++            "icon": "wifi",
++            "section": "right"
++        },
++        {
++            "id": "bluetoothButton",
++            "text": I18n.tr("Bluetooth"),
++            "description": I18n.tr("Open the dedicated Bluetooth panel"),
++            "icon": "bluetooth",
++            "section": "right"
++        },
++        {
++            "id": "volumeButton",
++            "text": I18n.tr("Volume"),
++            "description": I18n.tr("Open the dedicated Volume panel"),
++            "icon": "volume_up",
++            "section": "right"
++        },
++        {
++            "id": "systemMetricsButton",
++            "text": I18n.tr("Stats"),
++            "description": I18n.tr("Open the dedicated Stats panel"),
++            "icon": "speed",
++            "section": "right"
++        },
+         {
+             "id": "layout",
+             "text": I18n.tr("Layout"),
 --- a/DMSShell.qml
 +++ b/DMSShell.qml
-@@ -407,6 +407,16 @@
+@@ -436,6 +436,16 @@
      }
  
      LazyLoader {
@@ -221,7 +273,7 @@
          active: false
 --- a/Services/PopoutService.qml
 +++ b/Services/PopoutService.qml
-@@ -10,7 +10,17 @@
+@@ -10,6 +10,16 @@
      id: root
  
      property var controlCenterPopout: null
@@ -233,90 +285,25 @@
 +        dankLauncherV2Modal, spotlightBarModal, powerMenuModal,
 +        wifiPasswordModal, bluetoothPairingModal, powerProfileModal
 +    ].some(surface => surface?.shouldBeVisible || surface?.spotlightOpen || surface?.contentVisible)
-     property var controlCenterLoader: null
 +    property var rosePanelLoader: null
 +    property var rosePanelPopout: null
+     property var controlCenterLoader: null
      property var notificationCenterPopout: null
      property var notificationCenterLoader: null
-     property var appDrawerPopout: null
-@@ -115,6 +125,7 @@
-     }
+@@ -178,6 +188,7 @@
+         })
  
      readonly property var _deferredUnloaders: ({
 +            "rosePanel": () => _unloadPopoutNow("rosePanelPopout", "rosePanelLoader"),
              "dankDash": () => _unloadPopoutNow("dankDashPopout", "dankDashPopoutLoader"),
              "controlCenter": () => _unloadPopoutNow("controlCenterPopout", "controlCenterLoader"),
              "notificationCenter": () => _unloadPopoutNow("notificationCenterPopout", "notificationCenterLoader"),
---- a/Modules/DankBar/WidgetHost.qml
-+++ b/Modules/DankBar/WidgetHost.qml
-@@ -282,6 +282,10 @@
-             "systemUpdate": components.systemUpdateComponent,
-             "layout": components.layoutComponent,
-             "powerMenuButton": components.powerMenuButtonComponent,
-+            "wifiButton": components.wifiButtonComponent,
-+            "bluetoothButton": components.bluetoothButtonComponent,
-+            "volumeButton": components.volumeButtonComponent,
-+            "systemMetricsButton": components.systemMetricsButtonComponent,
-             "appsDock": components.appsDockComponent
-         };
- 
---- a/Modules/DankBar/DankBarBody.qml
-+++ b/Modules/DankBar/DankBarBody.qml
-@@ -45,6 +45,11 @@
-     }
- 
-     function triggerControlCenter() {
-+        // The widget path queues a first open until LazyLoader finishes loading.
-+        if (controlCenterButtonRef) {
-+            controlCenterButtonRef.clicked();
-+            return;
-+        }
-         const loader = PopoutService.controlCenterLoader;
-         if (!loader)
-             return;
---- a/Modules/Settings/WidgetsTab.qml
-+++ b/Modules/Settings/WidgetsTab.qml
-@@ -71,6 +71,34 @@
-     property var baseWidgetDefinitions: {
-         pluginCatalogRevision;
-         var coreWidgets = [
-+            {
-+                "id": "wifiButton",
-+                "text": I18n.tr("Wi-Fi"),
-+                "description": I18n.tr("Open the dedicated Wi-Fi panel"),
-+                "icon": "wifi",
-+                "enabled": true
-+            },
-+            {
-+                "id": "bluetoothButton",
-+                "text": I18n.tr("Bluetooth"),
-+                "description": I18n.tr("Open the dedicated Bluetooth panel"),
-+                "icon": "bluetooth",
-+                "enabled": true
-+            },
-+            {
-+                "id": "volumeButton",
-+                "text": I18n.tr("Volume"),
-+                "description": I18n.tr("Open the dedicated Volume panel"),
-+                "icon": "volume_up",
-+                "enabled": true
-+            },
-+            {
-+                "id": "systemMetricsButton",
-+                "text": I18n.tr("Stats"),
-+                "description": I18n.tr("Open the dedicated Stats panel"),
-+                "icon": "speed",
-+                "enabled": true
-+            },
-             {
-                 "id": "layout",
-                 "text": I18n.tr("Layout"),
---- a/Modules/DankBar/Widgets/ControlCenterButton.qml
-+++ b/Modules/DankBar/Widgets/ControlCenterButton.qml
+--- a/Modules/DBar/Widgets/ControlCenterButton.qml
++++ b/Modules/DBar/Widgets/ControlCenterButton.qml
 @@ -620,7 +620,7 @@
                      visible: root.hasNoVisibleIcons()
  
-                     DankIcon {
+                     DIcon {
 -                        name: "settings"
 +                        name: "tune"
                          size: root.vIconSize
@@ -325,122 +312,48 @@
 @@ -845,7 +845,7 @@
                  }
  
-                 DankIcon {
+                 DIcon {
 -                    name: "settings"
 +                    name: "tune"
                      size: root.getControlCenterIconSize()
                      color: root.isActive ? Theme.primary : Theme.widgetIconColor
                      anchors.verticalCenter: parent.verticalCenter
---- a/Modals/DankLauncherV2/DankLauncherV2ModalSpotlight.qml
-+++ b/Modals/DankLauncherV2/DankLauncherV2ModalSpotlight.qml
-@@ -34,7 +34,7 @@
-     readonly property real screenWidth: effectiveScreen?.width ?? 1920
-     readonly property real screenHeight: effectiveScreen?.height ?? 1080
-     readonly property real dpr: effectiveScreen ? CompositorService.getScreenScale(effectiveScreen) : 1
--    readonly property bool useBackgroundDarken: !FrameTransitionState.effectiveFrameEnabled && SettingsData.modalDarkenBackground
-+    readonly property bool useBackgroundDarken: false
-     readonly property bool usesOverlayLayer: useBackgroundDarken || SettingsData.launcherUseOverlayLayer || triggerUsesOverlayLayer
-     readonly property var effectiveLauncherLayer: LayerShell.fromEnv("DMS_MODAL_LAYER", root.usesOverlayLayer ? WlrLayer.Overlay : WlrLayer.Top, {
-         "allow": ["top", "overlay"],
 --- a/Modules/ControlCenter/ControlCenterPopout.qml
 +++ b/Modules/ControlCenter/ControlCenterPopout.qml
-@@ -90,7 +90,7 @@
-         StateUtils.toggleSection(root, section);
+@@ -100,11 +100,15 @@
+         return maxBodyHeight - reserved;
      }
  
--    popupWidth: 550
++    function toggleSection(section) {
++        expandedSection = expandedSection === section ? "" : section;
++    }
++
+     function collapseAll() {
+         expandedSection = "";
+     }
+ 
+-    popupWidth: sheetContentWidth
 +    popupWidth: 420
-     popupHeight: targetPopupHeight
-     triggerWidth: 80
+     popupHeight: Math.min(_maxPopupHeight(editMode ? CcMetrics.editOverflow : 0), Math.max(CcMetrics.minHeight, contentLoader.item?.targetImplicitHeight ?? CcMetrics.minHeight))
+     triggerWidth: CcMetrics.triggerWidth
      positioning: ""
---- a/Modules/DankBar/Widgets/Battery.qml
-+++ b/Modules/DankBar/Widgets/Battery.qml
-@@ -140,7 +140,7 @@
-                 DankIcon {
-                     name: BatteryService.getBatteryIcon()
-                     visible: !battery.pillStyle
--                    size: Theme.barIconSize(battery.barThickness, undefined, battery.barConfig?.maximizeWidgetIcons, root.barConfig?.iconScale)
-+                    size: Theme.barIconSize(battery.barThickness, undefined, battery.barConfig?.maximizeWidgetIcons, battery.barConfig?.iconScale)
-                     color: {
-                         if (!BatteryService.batteryAvailable) {
-                             return Theme.widgetIconColor;
-@@ -170,7 +170,7 @@
-                     meterStyle: battery.batteryStyle
-                     levelColors: battery.levelColors
-                     maxDiameter: battery.widgetThickness - Theme.spacingXS
--                    thickness: Theme.barIconSize(battery.barThickness, undefined, battery.barConfig?.maximizeWidgetIcons, root.barConfig?.iconScale)
-+                    thickness: Theme.barIconSize(battery.barThickness, undefined, battery.barConfig?.maximizeWidgetIcons, battery.barConfig?.iconScale)
-                     anchors.horizontalCenter: parent.horizontalCenter
-                 }
+--- a/Widgets/DTooltip.qml
++++ b/Widgets/DTooltip.qml
+@@ -2,6 +2,7 @@
+ import Quickshell
+ import Quickshell.Wayland
+ import qs.Common
++import qs.Services
+ import qs.DCommon.Widgets
+ import qs.Widgets
  
-@@ -193,7 +193,7 @@
-                 DankIcon {
-                     name: BatteryService.getBatteryIcon()
-                     visible: !battery.pillStyle
--                    size: Theme.barIconSize(battery.barThickness, -4, battery.barConfig?.maximizeWidgetIcons, root.barConfig?.iconScale)
-+                    size: Theme.barIconSize(battery.barThickness, -4, battery.barConfig?.maximizeWidgetIcons, battery.barConfig?.iconScale)
-                     color: {
-                         if (!BatteryService.batteryAvailable) {
-                             return Theme.widgetIconColor;
-@@ -222,7 +222,7 @@
-                     meterStyle: battery.batteryStyle
-                     levelColors: battery.levelColors
-                     maxDiameter: battery.widgetThickness - Theme.spacingXS
--                    thickness: Theme.barIconSize(battery.barThickness, -4, battery.barConfig?.maximizeWidgetIcons, root.barConfig?.iconScale)
-+                    thickness: Theme.barIconSize(battery.barThickness, -4, battery.barConfig?.maximizeWidgetIcons, battery.barConfig?.iconScale)
-                     fontSize: Theme.barTextSize(battery.barThickness, battery.barConfig?.fontScale, battery.barConfig?.maximizeWidgetText)
-                     anchors.verticalCenter: parent.verticalCenter
-                 }
---- a/Modules/PowerMenu/PowerMenuContent.qml
-+++ b/Modules/PowerMenu/PowerMenuContent.qml
-@@ -445,7 +445,7 @@
-                 readonly property bool isHolding: root.holdActionIndex === index && root.holdProgress > 0
- 
-                 width: (root.width - Theme.spacingL * 2 - Theme.spacingS * (root.gridColumns - 1)) / root.gridColumns
--                height: 100
-+                height: 80
-                 radius: Theme.cornerRadius
-                 color: {
-                     if (isSelected)
-@@ -484,7 +484,7 @@
- 
-                     DankIcon {
-                         name: gridButtonRect.actionData.icon
--                        size: Theme.iconSize + 8
-+                        size: 20
-                         color: {
-                             if (gridButtonRect.showWarning && (mouseArea.containsMouse || gridButtonRect.isHolding)) {
-                                 return gridButtonRect.modelData === "poweroff" ? Theme.error : Theme.warning;
-@@ -571,7 +571,7 @@
-                 readonly property bool isHolding: root.holdActionIndex === index && root.holdProgress > 0
- 
-                 width: parent.width
--                height: 56
-+                height: 48
-                 radius: Theme.cornerRadius
-                 color: {
-                     if (isSelected)
-@@ -616,7 +616,7 @@
- 
-                     DankIcon {
-                         name: listButtonRect.actionData.icon
--                        size: Theme.iconSize + 4
-+                        size: 18
-                         color: {
-                             if (listButtonRect.showWarning && (listMouseArea.containsMouse || listButtonRect.isHolding)) {
-                                 return listButtonRect.modelData === "poweroff" ? Theme.error : Theme.warning;
---- a/Widgets/DankTooltip.qml
-+++ b/Widgets/DankTooltip.qml
-@@ -16,8 +16,25 @@
+@@ -16,19 +17,35 @@
      property var targetScreen: null
      property bool alignLeft: false
      property bool alignRight: false
++    readonly property bool suppressed: PopoutService.barTooltipSuppressed
 +    property bool tooltipShown: false
-+    property bool suppressWhenPopoutOpen: true
-+    readonly property bool suppressed: suppressWhenPopoutOpen && PopoutService.barTooltipSuppressed
-+    mask: Region {}
-+    onSuppressedChanged: {
-+        if (!suppressed) return;
++    onSuppressedChanged: if (suppressed) {
 +        hideTimer.stop();
 +        tooltipShown = false;
 +        visible = false;
@@ -457,11 +370,11 @@
          root.text = text;
          targetScreen = screen ?? null;
          targetX = x;
-@@ -25,10 +42,12 @@
+         targetY = y;
          alignLeft = leftAlign ?? false;
          alignRight = rightAlign ?? false;
-         visible = true;
 +        tooltipShown = true;
+         visible = true;
      }
  
      function hide() {
@@ -471,104 +384,82 @@
      }
  
      screen: targetScreen
-@@ -76,6 +95,12 @@
+@@ -67,6 +84,12 @@
+     }
  
      Rectangle {
-         anchors.fill: parent
 +        opacity: root.tooltipShown ? 1 : 0
 +        Behavior on opacity { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
 +        transform: Translate {
 +            y: root.tooltipShown ? 0 : -3
 +            Behavior on y { NumberAnimation { duration: 110; easing.type: Easing.OutCubic } }
 +        }
-         color: Theme.withAlpha(Theme.surfaceContainerHigh, Theme.popupTransparency)
-         radius: Theme.cornerRadius
-         border.width: BlurService.borderWidth
---- a/DankCommon/Widgets/DankButtonGroup.qml
-+++ b/DankCommon/Widgets/DankButtonGroup.qml
-@@ -120,10 +120,10 @@
+         anchors.fill: parent
+         color: Theme.inverseSurface
+         radius: Theme.cornerRadiusXS
+--- a/DCommon/Widgets/DButtonGroup.qml
++++ b/DCommon/Widgets/DButtonGroup.qml
+@@ -177,10 +177,10 @@
              border.color: "transparent"
              border.width: 0
  
--            topLeftRadius: (visualFirst || selected) ? Style.cornerRadius : Math.min(4, Style.cornerRadius)
--            bottomLeftRadius: (visualFirst || selected) ? Style.cornerRadius : Math.min(4, Style.cornerRadius)
--            topRightRadius: (visualLast || selected) ? Style.cornerRadius : Math.min(4, Style.cornerRadius)
--            bottomRightRadius: (visualLast || selected) ? Style.cornerRadius : Math.min(4, Style.cornerRadius)
+-            topLeftRadius: mirrored ? rightRadius : leftRadius
+-            bottomLeftRadius: mirrored ? rightRadius : leftRadius
+-            topRightRadius: mirrored ? leftRadius : rightRadius
+-            bottomRightRadius: mirrored ? leftRadius : rightRadius
 +            topLeftRadius: root.buttonHeight / 2
 +            bottomLeftRadius: root.buttonHeight / 2
 +            topRightRadius: root.buttonHeight / 2
 +            bottomRightRadius: root.buttonHeight / 2
  
-             Behavior on width {
-                 enabled: root.userInteracted
-@@ -198,7 +198,7 @@
- 
-             DankRipple {
-                 id: segmentRipple
--                cornerRadius: Style.cornerRadius
-+                cornerRadius: root.buttonHeight / 2
-                 rippleColor: segment.selected ? Style.buttonText : Style.surfaceVariantText
-             }
- 
---- a/Modules/ControlCenter/Details/NetworkDetail.qml
-+++ b/Modules/ControlCenter/Details/NetworkDetail.qml
-@@ -197,6 +197,15 @@
-                     selectedType = connectionTypes[index] || "wifi";
-                     NetworkService.setNetworkPreference(selectedType);
+             Behavior on topLeftRadius {
+                 enabled: root.interactionStarted && !Style.reduceMotion && Style.currentAnimationSpeed !== Style.AnimationSpeed.None
+--- a/DCommon/Session/PowerMenuView.qml
++++ b/DCommon/Session/PowerMenuView.qml
+@@ -59,7 +59,7 @@
+                     return contentColor;
                  }
-+            }
-+
-+            DankToggle {
-+                anchors.verticalCenter: parent.verticalCenter
-+                visible: currentConnectionType === "wifi"
-+                checked: NetworkService.wifiEnabled
-+                enabled: NetworkService.wifiAvailable && !NetworkService.wifiToggling
-+                toggling: NetworkService.wifiToggling
-+                onToggled: NetworkService.toggleWifiRadio()
-             }
+                 width: (buttons.width - buttons.spacing * (buttons.columns - 1)) / buttons.columns
+-                height: root.gridLayout ? Math.max(LockMetrics.powerGridButtonHeight, content.implicitHeight + Style.spacingM * 2) : Style.listItemHeight
++                height: root.gridLayout ? Math.max(80, content.implicitHeight + Style.spacingM * 2) : 48
+                 isSelected: root.selectedIndex === index
+                 firstInGroup: root.gridLayout || index === 0
+                 lastInGroup: root.gridLayout || index === root.actions.length - 1
+@@ -102,7 +102,7 @@
+                             anchors.leftMargin: Style.spacingL
+                             anchors.verticalCenter: parent.verticalCenter
+                             name: button.actionData.icon || ""
+-                            size: Style.iconSizeMedium
++                            size: 18
+                             color: button.tint
+                         }
  
-             DankToggle {
+@@ -147,7 +147,7 @@
+                             Base.DIcon {
+                                 anchors.horizontalCenter: parent.horizontalCenter
+                                 name: button.actionData.icon || ""
+-                                size: Style.iconSizeLarge
++                                size: 20
+                                 color: button.tint
+                             }
+ 
 --- a/Modules/ControlCenter/Details/BluetoothDetail.qml
 +++ b/Modules/ControlCenter/Details/BluetoothDetail.qml
-@@ -113,6 +113,8 @@
+@@ -34,6 +34,17 @@
  
-         StyledText {
-             id: headerText
-+            width: Math.min(implicitWidth, Math.max(0, headerRow.width - powerToggle.width - Theme.spacingS - (scanButton.visible ? scanButton.width : 0) - (adapterDropdown.visible ? adapterDropdown.width + Theme.spacingS : 0)))
-+            wrapMode: Text.NoWrap
-             text: I18n.tr("Bluetooth Settings")
-             font.pixelSize: Theme.fontSizeLarge
-             color: Theme.surfaceText
-@@ -121,7 +123,7 @@
-         }
- 
-         Item {
--            width: Math.max(0, parent.width - headerText.implicitWidth - scanButton.width - Theme.spacingM - (adapterDropdown.visible ? adapterDropdown.width + Theme.spacingS : 0))
-+            width: Math.max(0, parent.width - headerText.width - powerToggle.width - Theme.spacingS - (scanButton.visible ? scanButton.width : 0) - (adapterDropdown.visible ? adapterDropdown.width + Theme.spacingS : 0))
-             height: parent.height
-         }
- 
-@@ -150,6 +152,23 @@
- 
-         Item {
-             width: adapterDropdown.visible ? Theme.spacingS : 0
-+            height: parent.height
-+        }
+     readonly property Item headerActions: Row {
+         spacing: Theme.spacingS
 +
-+        DankToggle {
-+            id: powerToggle
++        DToggle {
 +            anchors.verticalCenter: parent.verticalCenter
-+            checked: BluetoothService.enabled
++            checked: root.adapterEnabled
 +            enabled: BluetoothService.available
 +            onToggled: {
-+                if (BluetoothService.enabled && BluetoothService.adapter?.discovering)
-+                    BluetoothService.adapter.discovering = false;
++                if (root.adapterEnabled && root.discovering)
++                    root.adapter.discovering = false;
 +                BluetoothService.toggleBluetooth();
 +            }
 +        }
-+
-+        Item {
-+            width: Theme.spacingS
-             height: parent.height
-         }
  
+         DDropdown {
+             id: adapterDropdown

@@ -1,10 +1,11 @@
 import QtQuick
 import qs.Common
-import qs.Modules.Plugins
+import qs.Modules.SurfaceWidgets
 import qs.Services
+import qs.DCommon.Widgets
 import qs.Widgets
 
-BasePill {
+BarPill {
     id: root
     property string kind: "wifi"
     readonly property string iconName: kind === "wifi" ? NetworkService.wifiSignalIcon : kind === "bluetooth" ? (BluetoothService.enabled ? "bluetooth" : "bluetooth_disabled") : kind === "audio" ? AudioService.volumeIconName(AudioService.sink) : "speed"
@@ -25,7 +26,7 @@ BasePill {
         Item {
             implicitWidth: 14
             implicitHeight: 14
-            DankIcon {
+            DIcon {
                 anchors.centerIn: parent
                 name: root.iconName
                 size: 14

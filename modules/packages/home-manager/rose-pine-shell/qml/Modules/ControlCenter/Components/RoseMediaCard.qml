@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import qs.Common
 import qs.Services
+import qs.DCommon.Widgets
 import qs.Widgets
 
 Rectangle {
@@ -32,11 +33,11 @@ Rectangle {
             visible: root.player !== null
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 12
-            DankActionButton { iconName: "skip_previous"; buttonSize: 32; enabled: root.player?.canGoPrevious ?? false; onClicked: root.player.previous() }
-            DankActionButton { iconName: root.player?.isPlaying ? "pause" : "play_arrow"; buttonSize: 32; enabled: root.player?.canTogglePlaying ?? false; onClicked: root.player.togglePlaying() }
-            DankActionButton { iconName: "skip_next"; buttonSize: 32; enabled: root.player?.canGoNext ?? false; onClicked: root.player.next() }
+            DActionButton { iconName: "skip_previous"; buttonSize: 32; enabled: root.player?.canGoPrevious ?? false; onClicked: root.player.previous() }
+            DActionButton { iconName: root.player?.isPlaying ? "pause" : "play_arrow"; buttonSize: 32; enabled: root.player?.canTogglePlaying ?? false; onClicked: root.player.togglePlaying() }
+            DActionButton { iconName: "skip_next"; buttonSize: 32; enabled: root.player?.canGoNext ?? false; onClicked: root.player.next() }
         }
-        DankSlider {
+        DSlider {
             id: progressSlider
             width: parent.width
             height: 24

@@ -1,10 +1,11 @@
 import QtQuick
 import Quickshell
 import qs.Common
-import qs.Modules.Plugins
+import qs.Modules.SurfaceWidgets
+import qs.DCommon.Widgets
 import qs.Widgets
 
-BasePill {
+BarPill {
     id: root
     signal clockClicked
     SystemClock { id: systemClock; precision: SystemClock.Minutes }
@@ -12,7 +13,7 @@ BasePill {
     content: Component {
         Row {
             spacing: 8
-            DankIcon {
+            DIcon {
                 anchors.verticalCenter: parent.verticalCenter
                 name: "schedule"
                 size: 13
