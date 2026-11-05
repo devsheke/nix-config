@@ -3,18 +3,20 @@
     enable = true;
     nssmdns4 = true;
 
-    ipv4 = true;
-    ipv6 = false;
+    settings.server = {
+      use-ipv4 = true;
+      use-ipv6 = false;
+      allow-interfaces = [ "wlp0s20f3" ];
+    };
 
     openFirewall = true;
 
-    publish = {
-      enable = true;
-      addresses = true;
-      workstation = true;
+    settings.publish = {
+      "disable-publishing" = false;
+      publish-addresses = true;
+      publish-workstation = true;
     };
 
-    allowInterfaces = [ "wlp0s20f3" ];
   };
 
   networking.hosts."127.0.0.1" = [
