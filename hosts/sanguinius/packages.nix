@@ -26,7 +26,7 @@ let
 
   overlayPkgs = with inputs; [
     matugen.packages.${system}.default
-    spotifast.packages."${system}".default
+    zen-browser.packages.${system}.default
   ];
 
   qtPkgs = with pkgs; [
@@ -50,6 +50,7 @@ let
 
   pkgs' = with pkgs; [
     antigravity-cli
+    bitwarden-desktop
     bubblewrap
     brave
     brightnessctl
@@ -114,55 +115,6 @@ in
   environment.systemPackages =
     with apps;
     defaults ++ devTools ++ overlayPkgs ++ gpuOffloadPkgs ++ pkgs' ++ qtPkgs;
-  # ++ (with pkgs; [
-  #   antigravity-cli
-  #   bubblewrap
-  #   brave
-  #   brightnessctl
-  #   celluloid
-  #   chatgpt
-  #   discord
-  #   fastfetch
-  #   grimblast
-  #   guestfs-tools
-  #   helium
-  #   heroic
-  #   hyprlock
-  #   hyprshutdown
-  #   keepassxc
-  #   libinput-gestures
-  #   looking-glass-client
-  #   mpv
-  #   meshlab
-  #   networkmanagerapplet
-  #   obsidian
-  #   onlyoffice-desktopeditors
-  #   openvpn
-  #   pavucontrol
-  #   polkit_gnome
-  #   qbittorrent
-  #   readest
-  #   satty
-  #   seahorse
-  #   spotify
-  #   swaybg
-  #   swaynotificationcenter
-  #   tigervnc
-  #   kdePackages.dolphin
-  #   virtiofsd
-  #   wl-clipboard
-  #   waybar
-  #   xarchiver
-  #   mkcert
-  #   nssTools
-  #   (GPUOffloadApp pkgs.steam "steam")
-  #   (GPUOffloadApp pkgs.heroic "com.heroicgameslauncher.hgl")
-  # ])
-  # ++ (with pkgs; [
-  #   inputs.matugen.packages.${system}.default
-  #   inputs.spotifast.packages."${stdenv.hostPlatform.system}".default
-  #   inputs.zen-browser.packages.${stdenv.hostPlatform.system}.default
-  # ]);
 
   programs.localsend.enable = true;
   programs.steam.enable = true;

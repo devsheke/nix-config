@@ -3,7 +3,7 @@
   defaults = with pkgs; [
     alejandra
     arp-scan
-    btop
+    (btop.override { cudaSupport = true; })
     cava
     cloc
     chafa
