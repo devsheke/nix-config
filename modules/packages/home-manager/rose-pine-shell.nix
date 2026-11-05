@@ -4,32 +4,33 @@
   pkgs,
   inputs,
   ...
-}: let
+}:
+let
   cfg = config.programs.rose-pine-shell;
   colors = config.lib.stylix.colors.withHashtag;
-  json = pkgs.formats.json {};
-  customizedDms = inputs.dms.packages.${pkgs.stdenv.hostPlatform.system}.dms-shell.overrideAttrs (old: {
-    postInstall =
-      old.postInstall
-      + ''
-        chmod -R u+w $out/share/quickshell/dms
-        ${pkgs.patch}/bin/patch --batch --forward --fuzz=0 -p1 -d $out/share/quickshell/dms < ${./rose-pine-shell/shell.patch}
-        cp -r ${./rose-pine-shell/qml}/. $out/share/quickshell/dms/
-        substituteInPlace $out/share/quickshell/dms/Modules/ControlCenter/Components/RoseNvidiaMetrics.qml \
-          --replace-fail '@nvidiaMetricsPython@' '${pkgs.python3}/bin/python' \
-          --replace-fail '@nvidiaMetricsScript@' '${../../../scripts/rose-pine-nvidia-metrics.py}'
-        substituteInPlace $out/share/quickshell/dms/Modules/ControlCenter/Components/RoseFanMetrics.qml \
-          --replace-fail '@fanMetricsPython@' '${pkgs.python3}/bin/python' \
-          --replace-fail '@fanMetricsScript@' '${../../../scripts/rose-pine-fan-metrics.py}'
-      '';
-  });
+  json = pkgs.formats.json { };
+  customizedDms =
+    inputs.dms.packages.${pkgs.stdenv.hostPlatform.system}.dms-shell.overrideAttrs
+      (old: {
+        postInstall = old.postInstall + ''
+          chmod -R u+w $out/share/quickshell/dms
+          ${pkgs.patch}/bin/patch --batch --forward --fuzz=0 -p1 -d $out/share/quickshell/dms < ${./rose-pine-shell/shell.patch}
+          cp -r ${./rose-pine-shell/qml}/. $out/share/quickshell/dms/
+          substituteInPlace $out/share/quickshell/dms/Modules/ControlCenter/Components/RoseNvidiaMetrics.qml \
+            --replace-fail '@nvidiaMetricsPython@' '${pkgs.python3}/bin/python' \
+            --replace-fail '@nvidiaMetricsScript@' '${../../../scripts/rose-pine-nvidia-metrics.py}'
+          substituteInPlace $out/share/quickshell/dms/Modules/ControlCenter/Components/RoseFanMetrics.qml \
+            --replace-fail '@fanMetricsPython@' '${pkgs.python3}/bin/python' \
+            --replace-fail '@fanMetricsScript@' '${../../../scripts/rose-pine-fan-metrics.py}'
+        '';
+      });
   calculatorSource = pkgs.fetchFromGitHub {
     owner = "rochacbruno";
     repo = "DankCalculator";
     rev = "c9fbbe921e9afeb92f4e92390e9fc05f006f0373";
     sha256 = "1bw92awx8wa9vj01hwg0ji3z87i43g1808b1yf5clni0vay578bn";
   };
-  calculator = pkgs.runCommand "rose-pine-calculator-0.3.4" {} ''
+  calculator = pkgs.runCommand "rose-pine-calculator-0.3.4" { } ''
     mkdir -p $out
     cp -r ${calculatorSource}/. $out/
     chmod -R u+w $out
@@ -83,7 +84,8 @@
     ${pkgs.coreutils}/bin/install -d -m 700 \
       "''${XDG_DATA_HOME:-$HOME/.local/share}/khal/calendars/personal"
   '';
-in {
+in
+{
   options.programs.rose-pine-shell = {
     enable = lib.mkEnableOption "the Rose Pine glass desktop shell";
     wallpaper = lib.mkOption {
@@ -96,7 +98,7 @@ in {
       default = [
         "com.mitchellh.ghostty"
         "org.kde.dolphin"
-        "brave-browser"
+        "zen"
         "md.obsidian.Obsidian"
         "onlyoffice-desktopeditors"
         "chatgpt"
@@ -121,7 +123,7 @@ in {
       enableAudioWavelength = false;
       enableSystemMonitoring = true;
       enableCalendarEvents = true;
-      session = {};
+      session = { };
       plugins.calculator = {
         src = calculator;
         settings = {
@@ -389,7 +391,13 @@ in {
         osdMicMuteEnabled = true;
         osdVolumeEnabled = true;
         popupTransparency = 0.9;
-        powerMenuActions = [ "lock" "suspend" "logout" "reboot" "poweroff" ];
+        powerMenuActions = [
+          "lock"
+          "suspend"
+          "logout"
+          "reboot"
+          "poweroff"
+        ];
         rememberLastQuery = false;
         runDmsMatugenTemplates = false;
         runUserMatugenTemplates = false;
@@ -485,10 +493,10 @@ in {
       };
     };
 
-    home.packages = [pkgs.libqalculate];
+    home.packages = [ pkgs.libqalculate ];
 
     systemd.user.services.dms.Service = {
-      ExecStartPre = [(toString seedSession)];
+      ExecStartPre = [ (toString seedSession) ];
       Environment = [
         "DMS_DISABLE_POLKIT=1"
         "DMS_DISABLE_MATUGEN=1"
