@@ -6,7 +6,7 @@
 }:
 let
   apps = import ../../modules/packages pkgs;
-  chatgpt = pkgs.callPackage ./chatgpt.nix { };
+  chatgpt = pkgs.callPackage ./../../modules/packages/chatgpt.nix { inherit pkgs inputs lib; };
   helium = pkgs.callPackage ./helium.nix { };
   system = pkgs.stdenv.hostPlatform.system;
   GPUOffloadApp =
