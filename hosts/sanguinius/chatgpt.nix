@@ -10,12 +10,12 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "chatgpt";
-  version = "26.1029.61003";
+  version = "26.1120.50957";
 
   src = pkgs.fetchurl {
     name = "chatgpt_amd64.deb";
     url = "https://persistent.oaistatic.com/codex-app-prod/linux/deb/pool/main/c/chatgpt/chatgpt_${finalAttrs.version}_amd64.deb";
-    hash = "sha256-86+K/sXSXCKOtvTb2c/eD+p8peS0Kv8BRaHe0nPQGy0=";
+    hash = "sha256-6Ks435bWBw/V1FgqYGSQY3coJDu1Kentrhmz8KbmZNI=";
   };
 
   nativeBuildInputs = with pkgs; [
@@ -102,11 +102,11 @@ stdenv.mkDerivation (finalAttrs: {
       } \
       --prefix PATH : ${lib.makeBinPath runtimeTools}
 
-    # This bundled executable has no usable ELF section table, so patchelf
-    # cannot replace its Debian loader. Use Nix's native Tectonic build for
-    # the app's LaTeX plugin instead.
+    # Provide Nix's native Tectonic for the LaTeX plugin. Older releases
+    # bundle a binary that patchelf cannot patch, while newer ones omit it.
     tectonic="$out/lib/chatgpt/resources/tectonic/tectonic"
-    rm "$tectonic"
+    mkdir -p "$(dirname "$tectonic")"
+    rm -f "$tectonic"
     ln -s ${lib.getExe pkgs.tectonic} "$tectonic"
   '';
 
