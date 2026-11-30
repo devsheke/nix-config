@@ -63,8 +63,8 @@ sudo reboot
 
 If the guest powers off after installation, start it again in virt-manager.
 Eject the ISO if the firmware returns to the installer. Sign in as `sheke` and
-press **Super+Enter** to open Foot. From the libvirt host, check guest networking
-and guest-agent shutdown with `virsh`.
+press **Super+Enter** to open Ghostty or **Super+Space** to open Fuzzel. From the
+libvirt host, check guest networking and guest-agent shutdown with `virsh`.
 
 ```sh
 virsh --connect qemu:///system domifaddr sangvert --source agent
