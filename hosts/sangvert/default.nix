@@ -1,14 +1,32 @@
-{ pkgs, vars, ... }:
+{
+  lib,
+  pkgs,
+  vars,
+  ...
+}:
 let
   sharedPackages = import ../../modules/packages { inherit pkgs; };
 in
 {
-  imports = [ ./hardware-configuration.nix ];
+  imports = [
+    ./hardware-configuration.nix
+    ./home-manager.nix
+
+    (import ../../modules/fonts.nix { inherit pkgs; })
+  ];
+
+  boot.loader = {
+    systemd-boot.enable = true;
+    efi.canTouchEfiVariables = true;
+  };
 
   nix.settings.experimental-features = [
     "nix-command"
     "flakes"
   ];
+
+  nixpkgs.config.allowUnfreePredicate = pkg: lib.getName pkg == "chatgpt";
+  programs.nix-ld.enable = true;
 
   networking = {
     hostName = "sangvert";
@@ -42,7 +60,10 @@ in
     spice-vdagentd.enable = true;
   };
 
-  environment.systemPackages = sharedPackages.defaults ++ [ pkgs.foot ];
+  environment.systemPackages = sharedPackages.defaults ++ [
+    pkgs.foot
+    pkgs.bubblewrap
+  ];
   environment.etc = {
     "xdg/labwc/environment".text = ''
       WLR_RENDERER=pixman

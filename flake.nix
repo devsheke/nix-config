@@ -95,7 +95,14 @@
       nixosConfigurations.sangvert = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
         specialArgs = { inherit vars; };
-        modules = [ ./hosts/sangvert ];
+        modules = [
+          ./hosts/sangvert
+          home-manager.nixosModules.home-manager
+          {
+            home-manager.useGlobalPkgs = true;
+            home-manager.useUserPackages = true;
+          }
+        ];
       };
     };
 }
