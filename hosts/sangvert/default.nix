@@ -46,6 +46,7 @@ in
   };
 
   hardware.graphics.enable = true;
+  programs.firefox.enable = true;
   programs.labwc.enable = true;
   services = {
     xserver.enable = true;
@@ -60,10 +61,8 @@ in
     spice-vdagentd.enable = true;
   };
 
-  environment.systemPackages = sharedPackages.defaults ++ [
-    pkgs.foot
-    pkgs.bubblewrap
-  ];
+  environment.systemPackages = sharedPackages.defaults ++ [ pkgs.bubblewrap ];
+  environment.sessionVariables.TERMINAL = "ghostty";
   environment.etc = {
     "xdg/labwc/environment".text = ''
       WLR_RENDERER=pixman
